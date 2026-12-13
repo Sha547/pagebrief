@@ -63,17 +63,30 @@ export function SummaryResultView({
           <h3>THE BRIEF</h3>
           <p className="summary-prose">{result.summary}</p>
         </div>
-        <div>
-          <h3>KEY TAKEAWAYS</h3>
-          <ul className="takeaways">
+        <figure className="idea-map" aria-label="Visual overview">
+          <figcaption>
+            <h3>AT A GLANCE</h3>
+            <p>One topic. The ideas to remember.</p>
+          </figcaption>
+          <div className="map-topic">
+            <span className="map-topic-label">THE TOPIC</span>
+            <strong>{result.title}</strong>
+          </div>
+          <div className="map-stem" aria-hidden="true" />
+          <ul className="takeaways map-branches">
             {result.takeaways.map((item, index) => (
-              <li key={index}>
-                <span aria-hidden="true" className="takeaway-mark" />
-                <p>{item}</p>
+              <li className="map-branch" key={index}>
+                <span className="map-connector" aria-hidden="true" />
+                <div className="map-card">
+                  <span className="map-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <p>{item}</p>
+                </div>
               </li>
             ))}
           </ul>
-        </div>
+        </figure>
       </div>
       {result.truncated && (
         <p className="result-note">

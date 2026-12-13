@@ -769,3 +769,52 @@ h1 > span {
 .example-text > span {
   font-size: 13px;
 }
+
+.idea-map {
+  margin: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.idea-map figcaption { margin-bottom: 28px; }
+.idea-map figcaption h3 { margin-bottom: 8px; }
+.idea-map figcaption > p { margin: 0; color: var(--muted); font-size: 13px; }
+.map-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 24px;
+  max-width: 480px;
+  margin: 0 auto;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.map-topic-label { color: var(--accent); font-size: 10px; letter-spacing: 1.5px; }
+.map-topic strong { font-size: 18px; line-height: 1.5; font-weight: 550; }
+.map-stem { height: 24px; width: 1px; background: var(--accent); margin: 0 auto; }
+.takeaways.map-branches { gap: 0; margin: 0 0 0 20px; }
+.takeaways .map-branch { position: relative; display: block; padding: 0 0 16px 28px; border-left: 1px solid var(--accent); }
+.map-branch:last-child { padding-bottom: 0; }
+.map-branches::before { content: ""; display: block; width: calc(50% - 10px); height: 1px; background: var(--accent); }
+.map-connector { position: absolute; left: 0; top: 30px; width: 28px; height: 1px; background: var(--accent); }
+.map-connector::after { content: ""; position: absolute; right: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.map-card { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.map-number { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); font-size: 11px; font-variant-numeric: tabular-nums; }
+.map-card p { padding-top: 2px; }
+@media (max-width: 540px) {
+  .idea-map { padding: 18px 12px; }
+  .takeaways.map-branches { margin-left: 5px; }
+  .takeaways .map-branch { padding-left: 16px; }
+  .map-connector { width: 16px; }
+  .map-branches::before { width: calc(50% - 2.5px); }
+  .map-card { padding: 12px; gap: 10px; }
+  .map-topic { padding: 16px; }
+  .map-topic strong { font-size: 16px; }
+  .map-card p { font-size: 14px; }
+}

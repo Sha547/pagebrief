@@ -76,7 +76,10 @@ test("shows loading skeletons, blocks duplicate requests and displays results", 
   await expect(page.locator(".skeleton-title")).toBeVisible();
   finish();
   await expect(page.getByRole("heading", { name: result.title })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Visual overview" })).toBeVisible();
+  await expect(page.locator(".map-topic strong")).toHaveText(result.title);
   await expect(page.locator(".takeaways li")).toHaveCount(3);
+  await expect(page.locator(".map-card p")).toHaveText(result.takeaways);
 });
 test("shows actionable failure and retries successfully", async ({ page }) => {
   let calls = 0;
