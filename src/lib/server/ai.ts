@@ -2,12 +2,14 @@ import { summarySchema, type Summary } from "../contracts";
 import { AppError } from "./errors";
 
 export function requireApiKey() {
-  const key = process.env.GEMINI_API_KEY?.trim();
+  const key =
+    process.env.OPENROUTER_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim();
   if (!key)
     throw new AppError(
       503,
       "AI_NOT_CONFIGURED",
-      "Summarization isn’t configured yet. The site owner needs to add a Gemini API key.",
+      "Summarization isn’t configured yet. Add OPENROUTER_API_KEY or GEMINI_API_KEY in the server settings.",
     );
   return key;
 }
@@ -28,8 +30,12 @@ export async function summarizeContent(
   text: string,
 ): Promise<Summary> {
   const key = requireApiKey();
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-  if (!/^[a-zA-Z0-9.-]+$/.test(model))
+  const openrouter =
+    !!process.env.OPENROUTER_API_KEY?.trim() || key.startsWith("sk-or-");
+  const model = openrouter
+    ? process.env.OPENROUTER_MODEL?.trim() || "openrouter/free"
+    : process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  if (!(openrouter ? /^[a-zA-Z0-9._:/-]+$/ : /^[a-zA-Z0-9.-]+$/).test(model))
     throw new AppError(
       503,
       "AI_NOT_CONFIGURED",
@@ -39,47 +45,94 @@ export async function summarizeContent(
   let response: Response;
   try {
     response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      openrouter
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
         signal,
         cache: "no-store",
         redirect: "error",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: JSON.stringify({
-                    sourceTitle: title,
-                    untrustedWebpageContent: text,
-                  }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(openrouter
+            ? { Authorization: `Bearer ${key}` }
+            : { "x-goog-api-key": key }),
+        },
+        body: JSON.stringify(
+          openrouter
+            ? {
+                model,
+                messages: [
+                  { role: "system", content: systemInstruction },
+                  {
+                    role: "user",
+                    content: JSON.stringify({
+                      sourceTitle: title,
+                      untrustedWebpageContent: text,
+                    }),
+                  },
+                ],
+                temperature: 0.2,
+                max_tokens: 2048,
+                response_format: {
+                  type: "json_schema",
+                  json_schema: {
+                    name: "page_summary",
+                    strict: true,
+                    schema: {
+                      type: "object",
+                      properties: {
+                        summary: { type: "string" },
+                        takeaways: {
+                          type: "array",
+                          items: { type: "string" },
+                          minItems: 3,
+                          maxItems: 5,
+                        },
+                      },
+                      required: ["summary", "takeaways"],
+                      additionalProperties: false,
+                    },
+                  },
                 },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 2048,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                summary: { type: "STRING" },
-                takeaways: {
-                  type: "ARRAY",
-                  items: { type: "STRING" },
-                  minItems: 3,
-                  maxItems: 5,
+                provider: { require_parameters: true },
+              }
+            : {
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents: [
+                  {
+                    role: "user",
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          sourceTitle: title,
+                          untrustedWebpageContent: text,
+                        }),
+                      },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  temperature: 0.2,
+                  maxOutputTokens: 2048,
+                  responseMimeType: "application/json",
+                  responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                      summary: { type: "STRING" },
+                      takeaways: {
+                        type: "ARRAY",
+                        items: { type: "STRING" },
+                        minItems: 3,
+                        maxItems: 5,
+                      },
+                    },
+                    required: ["summary", "takeaways"],
+                  },
                 },
               },
-              required: ["summary", "takeaways"],
-            },
-          },
-        }),
+        ),
       },
     );
   } catch {
@@ -99,7 +152,7 @@ export async function summarizeContent(
         "AI_RATE_LIMITED",
         "The AI service is busy or its free quota has been reached. Please try again later.",
       );
-    if ([400, 401, 403, 404].includes(response.status))
+    if ([400, 401, 402, 403, 404].includes(response.status))
       throw new AppError(
         503,
         "AI_CONFIGURATION_ERROR",
@@ -128,6 +181,12 @@ export async function summarizeContent(
       await reader.cancel();
     }
     const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (openrouter) {
+      const choice = payload.choices?.[0];
+      if (payload.error || choice?.finish_reason !== "stop")
+        throw new Error("Incomplete generation");
+      return validateSummary(JSON.parse(choice.message.content));
+    }
     const candidate = payload.candidates?.[0];
     if (candidate?.finishReason !== "STOP")
       throw new Error("Incomplete generation");
