@@ -13,7 +13,6 @@ export function acquireRequest(headers: Headers): () => void {
     windowStart = now;
     globalRequests = 0;
   }
-  // Trust a platform-overwritten identity header only on Vercel. Local requests share a bucket.
   const identity =
     process.env.VERCEL === "1"
       ? headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"

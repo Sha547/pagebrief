@@ -44,7 +44,6 @@ describe("secure HTML fetcher", () => {
     const config = options as https.RequestOptions;
     expect(config.agent).toBe(false);
     const callback = vi.fn();
-    // Invoke the exact lookup supplied to Node; no second DNS query can occur at connection time.
     const pinnedLookup = config.lookup as (
       host: string,
       options: { all: boolean },

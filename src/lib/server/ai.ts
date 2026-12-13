@@ -112,7 +112,6 @@ export async function summarizeContent(
     );
   }
   try {
-    // Bound even a malformed provider response; the same timeout covers body consumption.
     const reader = response.body?.getReader();
     if (!reader) throw new Error("Missing body");
     const chunks: Uint8Array[] = [];

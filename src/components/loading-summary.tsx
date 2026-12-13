@@ -13,8 +13,8 @@ export function LoadingSummary({ stage }: { stage: number }) {
       </div>
       <p className="loading-hint">
         {stage === 0
-          ? "Finding the main content and leaving the clutter behind."
-          : "Extracting the important ideas. This can take a moment."}
+          ? "Reading the page content."
+          : "This can take a few seconds."}
       </p>
       <div className="skeleton skeleton-title" />
       <div className="skeleton skeleton-source" />

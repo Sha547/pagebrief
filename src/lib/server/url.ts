@@ -56,7 +56,6 @@ export function normalizeUrl(input: unknown): URL {
 export function isPublicAddress(address: string): boolean {
   try {
     const parsed = ipaddr.parse(address);
-    // IPv4-mapped IPv6, transition networks, multicast and all special ranges fail closed.
     return (
       parsed.range() === "unicast" &&
       (parsed.kind() === "ipv4" || parsed.match(ipaddr.parse("2000::"), 3))

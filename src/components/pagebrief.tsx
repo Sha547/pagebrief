@@ -63,7 +63,6 @@ export function Pagebrief() {
     const abort = new AbortController();
     controller.current = abort;
     setState({ status: "loading", stage: 0 });
-    // A UI milestone, not a claim that the server has finished scraping.
     const stageTimer = setTimeout(
       () =>
         setState((current) =>
@@ -163,7 +162,7 @@ export function Pagebrief() {
             <span>More understanding.</span>
           </h1>
           <p className="subtitle">
-            Turn any webpage into a clear, concise summary.
+            Get a short summary and key takeaways from a public webpage.
           </p>
           <div className="input-area">
             <form onSubmit={submit} aria-label="Summarize a webpage">
@@ -278,7 +277,7 @@ export function Pagebrief() {
             >
               <AlertCircle size={21} />
               <div>
-                <h2>Couldn’t brief this page.</h2>
+                <h2>Couldn’t summarize this page.</h2>
                 <p role="alert">{state.message}</p>
                 <button className="text-button" onClick={() => void submit()}>
                   <RotateCcw size={14} />

@@ -27,7 +27,6 @@ function byteLimit() {
   });
 }
 
-// The socket uses only a vetted IP. Host header and TLS certificate checks still use the original hostname.
 async function fetchOne(
   url: URL,
   signal: AbortSignal,
@@ -117,7 +116,6 @@ export async function fetchHtml(input: URL) {
         );
       }
       const wireLimit = byteLimit();
-      // Explicit error forwarding is needed because pipe() doesn't propagate source errors.
       response.on("error", (error) => wireLimit.destroy(error));
       let stream: Readable = response.pipe(wireLimit);
       if (decoder) {
@@ -183,7 +181,6 @@ export function extractContent(html: Buffer | string, url: URL) {
     .sort((a, b) => $(b).text().length - $(a).text().length)[0];
   if (!root) root = $("body")[0];
   const container = $(root);
-  // Preserve text boundaries between paragraphs and list items.
   container.find("br").replaceWith(" ");
   container
     .find("p, h1, h2, h3, h4, li, blockquote, pre, td, div, section")
@@ -204,7 +201,6 @@ export function extractContent(html: Buffer | string, url: URL) {
     truncated: fullText.length > MAX_CONTENT,
   };
 }
-// Cheerio's buffer loader respects HTML charset declarations.
 export async function scrapePage(url: URL) {
   const page = await fetchHtml(url);
   return {

@@ -3,7 +3,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
 });
-describe("demo abuse protection", () => {
+describe("request limits", () => {
   it("bounds concurrency, releases slots and limits requests per minute", async () => {
     vi.resetModules();
     vi.useFakeTimers();
