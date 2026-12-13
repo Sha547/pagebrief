@@ -70,7 +70,7 @@ export function Pagebrief() {
             ? { status: "loading", stage: 1 }
             : current,
         ),
-      2400,
+      8000,
     );
     const timeout = setTimeout(() => abort.abort(), 55_000);
     try {
@@ -135,7 +135,7 @@ export function Pagebrief() {
           </span>
         </Link>
         <nav aria-label="Main navigation">
-          <span className="nav-caption">A little clarity goes a long way.</span>
+          <span className="nav-caption">Read less. Keep the useful parts.</span>
           {github && (
             <a
               className="icon-button"
@@ -214,7 +214,7 @@ export function Pagebrief() {
                 Public pages only. No sign-up needed.
               </span>
               <span className="desktop-caption">
-                One link. Just the essentials.
+                Summary + key takeaways
               </span>
             </div>
           </div>
@@ -292,7 +292,7 @@ export function Pagebrief() {
         </div>
       </main>
       <footer className="site-footer">
-        <p>Less noise. A little more perspective.</p>
+        <p>A shorter way through your reading list.</p>
         <a
           href="https://shafidesigns.in/"
           target="_blank"

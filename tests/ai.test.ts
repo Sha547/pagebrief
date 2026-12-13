@@ -145,7 +145,7 @@ describe("OpenRouter integration", () => {
     expect(request.body).not.toContain("sk-or-test-key");
     expect(request.body).not.toContain("google-test-key");
     const body = JSON.parse(request.body);
-    expect(body.model).toBe("openrouter/free");
+    expect(body.model).toBe("nvidia/nemotron-3.5-super-vl:free");
     expect(body.messages[0]).toMatchObject({ role: "system" });
     expect(body.messages[0].content).toContain("untrusted source data");
     expect(
@@ -154,7 +154,7 @@ describe("OpenRouter integration", () => {
     expect(body.response_format.json_schema.strict).toBe(true);
     expect(body.provider.require_parameters).toBe(true);
     expect(body.max_tokens).toBe(4096);
-    expect(body.reasoning).toEqual({ effort: "low", exclude: true });
+    expect(body.reasoning).toEqual({ enabled: false, exclude: true });
     expect(body.messages[0].content).toContain('"takeaways"');
   });
 

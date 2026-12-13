@@ -11,7 +11,7 @@ npm install
 cp .env.example .env.local
 ```
 
-In `.env.local` at the project root, set `OPENROUTER_API_KEY` to your key. The default model, `openrouter/free`, uses free models. For Gemini instead, leave the OpenRouter key empty and set `GEMINI_API_KEY`. Then run:
+In `.env.local` at the project root, set `OPENROUTER_API_KEY` to your key. The default model, `nvidia/nemotron-3.5-super-vl:free`, is a free model. For Gemini instead, leave the OpenRouter key empty and set `GEMINI_API_KEY`. Then run:
 
 ```bash
 npm run dev

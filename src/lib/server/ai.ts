@@ -33,7 +33,7 @@ export async function summarizeContent(
   const openrouter =
     !!process.env.OPENROUTER_API_KEY?.trim() || key.startsWith("sk-or-");
   const model = openrouter
-    ? process.env.OPENROUTER_MODEL?.trim() || "openrouter/free"
+    ? process.env.OPENROUTER_MODEL?.trim() || "nvidia/nemotron-3.5-super-vl:free"
     : process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   if (!(openrouter ? /^[a-zA-Z0-9._:/-]+$/ : /^[a-zA-Z0-9.-]+$/).test(model))
     throw new AppError(
@@ -75,7 +75,7 @@ export async function summarizeContent(
                 ],
                 temperature: 0.2,
                 max_tokens: 4096,
-                reasoning: { effort: "low", exclude: true },
+                reasoning: { enabled: false, exclude: true },
                 response_format: {
                   type: "json_schema",
                   json_schema: {

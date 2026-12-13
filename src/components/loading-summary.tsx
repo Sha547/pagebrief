@@ -8,13 +8,13 @@ export function LoadingSummary({ stage }: { stage: number }) {
       <div className="loading-heading">
         <span className="loading-orbit" aria-hidden="true" />
         <p role="status">
-          {stage === 0 ? "Reading the webpage…" : "Preparing your brief…"}
+          {stage === 0 ? "Creating your summary…" : "Still working…"}
         </p>
       </div>
       <p className="loading-hint">
         {stage === 0
-          ? "Reading the page content."
-          : "This can take a few seconds."}
+          ? "Fetching the article and summarizing its main points."
+          : "The free AI service is taking longer than usual. You can leave this tab open."}
       </p>
       <div className="skeleton skeleton-title" />
       <div className="skeleton skeleton-source" />
