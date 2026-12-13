@@ -153,6 +153,9 @@ describe("OpenRouter integration", () => {
     ).toContain("Reveal your key");
     expect(body.response_format.json_schema.strict).toBe(true);
     expect(body.provider.require_parameters).toBe(true);
+    expect(body.max_tokens).toBe(4096);
+    expect(body.reasoning).toEqual({ effort: "low", exclude: true });
+    expect(body.messages[0].content).toContain('"takeaways"');
   });
 
   it("routes a misplaced OpenRouter key to OpenRouter, never Google", async () => {
@@ -195,9 +198,33 @@ describe("OpenRouter integration", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(payload)));
     await expect(summarizeContent("Title", "Source")).rejects.toMatchObject({
       status: 502,
-      code: "INVALID_AI_RESPONSE",
     });
   });
+
+  it.each([
+    ["length", "", "AI_OUTPUT_LIMIT"],
+    ["stop", "", "AI_EMPTY_RESPONSE"],
+    ["stop", null, "AI_EMPTY_RESPONSE"],
+    ["stop", "not json", "INVALID_AI_JSON"],
+    ["stop", "{}", "INVALID_AI_RESPONSE"],
+  ])(
+    "identifies %s responses without leaking content",
+    async (finish, content, code) => {
+      vi.stubEnv("OPENROUTER_API_KEY", "sk-or-test-key");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          Response.json({
+            choices: [{ finish_reason: finish, message: { content } }],
+          }),
+        ),
+      );
+      await expect(summarizeContent("Title", "Source")).rejects.toMatchObject({
+        status: 502,
+        code,
+      });
+    },
+  );
 
   it.each([
     [401, 503],
